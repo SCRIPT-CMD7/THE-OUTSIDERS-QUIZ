@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Outsiders Quiz — Tulsa '65</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #0b1020;
+      --bg-denim: #14213d;
+      --sunset-orange: #f48c06;
+      --sunset-gold: #ffba08;
+      --sunset-crimson: #d00000;
+      --sunset-rose: #e85d04;
+      --glass-bg: rgba(16, 24, 44, 0.72);
+      --glass-border: rgba(255, 186, 8, 0.22);
+      --text-main: #f8f9fa;
+      --text-muted: #b8c2d6;
+      --correct: #2ec4b6;
+      --wrong: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(244, 140, 6, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(208, 0, 0, 0.22), transparent 45%),
+        linear-gradient(160deg, #0b1020 0%, #162447 45%, #3c1b2e 80%, #6a2e22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 15% 25%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 42% 12%, rgba(255,214,102,0.7), transparent),
+        radial-gradient(2px 2px at 78% 18%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 88% 38%, rgba(255,186,8,0.6), transparent),
+        radial-gradient(1px 1px at 62% 28%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(2px 2px at 28% 45%, rgba(255,214,102,0.4), transparent);
+      z-index: 0;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 760px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(244, 140, 6, 0.12);
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sunset-gold);
+      background: rgba(255, 186, 8, 0.12);
+      border: 1px solid rgba(255, 186, 8, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 4.4rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      background: linear-gradient(90deg, #ffea8a 0%, #ffba08 45%, #f48c06 80%, #ff6b35 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 560px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .app { padding: 22px; }
+    }
+
+    .mode-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      color: var(--text-main);
+    }
+
+    .mode-card:hover {
+      border-color: rgba(255, 186, 8, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .mode-card.selected {
+      background: rgba(244, 140, 6, 0.16);
+      border-color: var(--sunset-gold);
+      box-shadow: 0 0 20px rgba(255, 186, 8, 0.18);
+    }
+
+    .mode-card strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .mode-card span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+
+    .toggle-row label {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--sunset-orange);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #0b1020;
+      background: linear-gradient(90deg, #ffba08, #f48c06);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(244, 140, 6, 0.38);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .pill.gold {
+      color: var(--sunset-gold);
+      border-color: rgba(255, 186, 8, 0.4);
+      background: rgba(255, 186, 8, 0.12);
+    }
+
+    .pill.streak {
+      color: #ff9f1c;
+      border-color: rgba(255, 159, 28, 0.5);
+      background: rgba(255, 159, 28, 0.15);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffba08, #f48c06, #ff6b35);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .question-text {
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--sunset-gold);
+      background: rgba(255, 186, 8, 0.1);
+      transform: translateX(3px);
+    }
+
+    .option:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.1);
+      color: var(--sunset-gold);
+    }
+
+    .option.correct {
+      border-color: var(--correct);
+      background: rgba(46, 196, 182, 0.18);
+    }
+
+    .option.wrong {
+      border-color: var(--wrong);
+      background: rgba(255, 77, 109, 0.18);
+    }
+
+    .lore-box {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 186, 8, 0.09);
+      border-left: 4px solid var(--sunset-gold);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #f1e6c9;
+    }
+
+    .lore-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .hint-keys {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .score-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .ring-wrap {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255,255,255,0.12);
+      stroke-width: 12;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: #ffba08;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377;
+      transition: stroke-dashoffset 1s ease;
+    }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--sunset-gold);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--sunset-orange);
+      color: #0b1020;
+      border-color: var(--sunset-orange);
+    }
+
+    .review-list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-left: 4px solid var(--correct);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .review-item.missed {
+      border-left-color: var(--wrong);
+    }
+
+    .review-item p {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    @media (max-width: 500px) {
+      .actions-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <canvas id="confetti"></canvas>
+
+  <main class="app">
+    <!-- Welcome Screen -->
+    <section id="welcome-screen" class="screen active">
+      <span class="eyebrow">Tulsa, Oklahoma • 1965</span>
+      <h1>The Outsiders Quiz</h1>
+      <p class="subtitle">
+        Test your knowledge of S.E. Hinton's classic novel — Greasers, Socs, unforgettable quotes, and everything that stays gold.
+      </p>
+
+      <div class="controls-grid">
+        <button class="mode-card selected" data-mode="20">
+          <strong>All 20 Questions</strong>
+          <span>Full Tulsa showdown • Easy to Hard</span>
+        </button>
+        <button class="mode-card" data-mode="10">
+          <strong>Quick 10 Random</strong>
+          <span>Fast drive-in round</span>
+        </button>
+      </div>
+
+      <div class="toggle-row">
+        <label for="shuffle-toggle">Shuffle question order</label>
+        <label class="switch">
+          <input type="checkbox" id="shuffle-toggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button id="start-btn" class="btn-primary">Start Quiz</button>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quiz-screen" class="screen">
+      <div class="topbar">
+        <div class="stats-row">
+          <span class="pill gold" id="q-counter">1 / 20</span>
+          <span class="pill" id="score-pill">Score: 0</span>
+          <span class="pill streak" id="streak-pill" style="display:none;">🔥 0</span>
+        </div>
+        <button id="quit-btn" class="btn-secondary">Menu</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="question-meta">
+        <span class="pill" id="q-category">Category</span>
+        <span class="pill gold" id="q-difficulty">Easy</span>
+      </div>
+
+      <h2 class="question-text" id="question-text"></h2>
+      <div class="options" id="options-container"></div>
+      <div class="lore-box" id="lore-box"></div>
+      <button id="next-btn" class="btn-primary" style="display:none;">Next Question</button>
+      <p class="hint-keys">Shortcuts: <strong>1–4</strong> or <strong>A–D</strong> to answer • <strong>Enter / Space</strong> for next</p>
+    </section>
+
+    <!-- Results Screen -->
+    <section id="results-screen" class="screen">
+      <div class="score-header">
+        <span class="eyebrow">Final Score</span>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 140 140">
+            <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+            <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="60"></circle>
+          </svg>
+          <div class="ring-label" id="ring-label">0%</div>
+        </div>
+        <h2 id="result-title" style="font-size:1.7rem; margin-bottom:6px;">Stay Gold!</h2>
+        <p class="subtitle" id="result-summary" style="margin-bottom:0;"></p>
+      </div>
+
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="correct">Correct</button>
+        <button class="filter-btn" data-filter="missed">Missed</button>
+      </div>
+
+      <div class="review-list" id="review-list"></div>
+
+      <div class="actions-row">
+        <button id="restart-btn" class="btn-primary">Play Again</button>
+        <button id="home-btn" class="btn-secondary" style="white-space:nowrap;">Back to Menu</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        q: "Who is the narrator and main protagonist of The Outsiders?",
+        options: ["Johnny Cade", "Darry Curtis", "Ponyboy Curtis", "Sodapop Curtis"],
+        answer: 2,
+        category: "Characters",
+        difficulty: "Easy",
+        lore: "Ponyboy Curtis is 14 years old and tells the story from his first-person perspective, even writing the novel as his English theme assignment."
+      },
+      {
+        q: "What are the two rival gangs in the story?",
+        options: ["The Greasers and the Socs", "The Sharks and the Jets", "The Punks and the Preps", "The Eastsiders and the Westsiders"],
+        answer: 0,
+        category: "Plot",
+        difficulty: "Easy",
+        lore: "The Greasers are the working-class East Side kids, while the Socs are the wealthy West Side teens."
+      },
+      {
+        q: "What does 'Socs' stand for?",
+        options: ["Societies", "Socials", "Sociopaths", "Socialites"],
+        answer: 1,
+        category: "Lore",
+        difficulty: "Easy",
+        lore: "Short for 'Socials', the jet-set, wealthy West Side kids known for driving Mustangs and Corvairs."
+      },
+      {
+        q: "Why do Ponyboy and Johnny run away to Windrixville?",
+        options: ["They want to visit Ponyboy's parents", "They stole a Mustang from the Socs", "Johnny killed a Soc named Bob in self-defense", "Darry kicked Ponyboy out of the house"],
+        answer: 2,
+        category: "Plot",
+        difficulty: "Easy",
+        lore: "Bob Sheldon and his friends jumped Ponyboy and Johnny at the park; Johnny stabbed Bob to save Ponyboy from drowning in the fountain."
+      },
+      {
+        q: "Which poem does Ponyboy recite to Johnny while hiding in the church?",
+        options: ["'The Road Not Taken' by Robert Frost", "'Nothing Gold Can Stay' by Robert Frost", "'O Captain! My Captain!' by Walt Whitman", "'Alone' by Edgar Allan Poe"],
+        answer: 1,
+        category: "Quotes",
+        difficulty: "Easy",
+        lore: "Frost's poem becomes the emotional centerpiece of the book, symbolizing lost innocence."
+      },
+      {
+        q: "What heroic act do Ponyboy, Johnny, and Dally perform at the church?",
+        options: ["They catch a thief stealing supplies", "They put out a forest fire", "They save trapped schoolchildren from a burning church", "They help an injured horse escape a barn"],
+        answer: 2,
+        category: "Plot",
+        difficulty: "Easy",
+        lore: "All three are hailed as heroes in the newspaper after rescuing kids from the fire on Jay Mountain."
+      },
+      {
+        q: "What does Johnny tell Ponyboy right before he dies?",
+        options: ["'Stay gold, Ponyboy. Stay gold.'", "'Tell Dally I'm sorry.'", "'Don't forget about Sodapop.'", "'Always watch your back.'"],
+        answer: 0,
+        category: "Quotes",
+        difficulty: "Easy",
+        lore: "Johnny urges Ponyboy to hold onto his kindness, wonder, and individuality despite the harsh world around them."
+      },
+      {
+        q: "What is the name of the Soc girl who becomes friends with Ponyboy at the drive-in?",
+        options: ["Marcia", "Sandy", "Sylvia", "Cherry Valance"],
+        answer: 3,
+        category: "Characters",
+        difficulty: "Easy",
+        lore: "Cherry Valance connects with Ponyboy over sunsets, reminding him that 'things are rough all over.'"
+      },
+      {
+        q: "How does Dallas 'Dally' Winston die?",
+        options: ["In the burning church", "In a car crash", "Shot by the police after robbing a grocery store", "During the rumble against the Socs"],
+        answer: 2,
+        category: "Plot",
+        difficulty: "Medium",
+        lore: "Heartbroken by Johnny's death, Dally pulls an unloaded gun on the police under a streetlight."
+      },
+      {
+        q: "What book are Ponyboy and Johnny reading while hiding out in the church?",
+        options: ["Great Expectations", "Gone with the Wind", "To Kill a Mockingbird", "The Great Gatsby"],
+        answer: 1,
+        category: "Literature",
+        difficulty: "Easy",
+        lore: "Johnny admired the Southern gentlemen in Gone with the Wind, calling them gallant."
+      },
+      {
+        q: "What is the real name of the Greaser nicknamed 'Two-Bit'?",
+        options: ["Keith Mathews", "Steve Randle", "Robert Sheldon", "Paul Holden"],
+        answer: 0,
+        category: "Characters",
+        difficulty: "Hard",
+        lore: "Keith 'Two-Bit' Mathews is the oldest of the gang and famous for always having a joke—and a prized black-handled switchblade."
+      },
+      {
+        q: "Which character is Sodapop's best friend and works with him at the DX gas station?",
+        options: ["Two-Bit Mathews", "Johnny Cade", "Steve Randle", "Tim Shepard"],
+        answer: 2,
+        category: "Characters",
+        difficulty: "Medium",
+        lore: "Steve Randle is 17, knows cars inside and out, and thinks Ponyboy is a tagalong."
+      },
+      {
+        q: "What happens to Ponyboy's and Johnny's hair while they hide in Windrixville?",
+        options: ["They shave their heads completely", "They cut it short and Ponyboy bleaches his blond", "They dye it jet black", "They leave it untouched"],
+        answer: 1,
+        category: "Plot",
+        difficulty: "Medium",
+        lore: "Long greasy hair was a badge of identity for the Greasers, so cutting and bleaching it was a painful sacrifice to disguise themselves."
+      },
+      {
+        q: "What kind of car do the Socs famously drive when they jump Ponyboy and Johnny?",
+        options: ["A red Corvette", "A blue Mustang", "A black Camaro", "A green Impala"],
+        answer: 1,
+        category: "Lore",
+        difficulty: "Medium",
+        lore: "Bob's blue Mustang is the symbol that immediately makes Ponyboy and Johnny tense up with fear."
+      },
+      {
+        q: "Who is the author of The Outsiders, and roughly how old was she when she wrote it?",
+        options: ["S.E. Hinton, around 15–17 years old", "Harper Lee, 30 years old", "Lois Lowry, 28 years old", "Beverly Cleary, 25 years old"],
+        answer: 0,
+        category: "Author",
+        difficulty: "Medium",
+        lore: "Susan Eloise Hinton started writing The Outsiders in high school and it was published in 1967 when she was just 18."
+      },
+      {
+        q: "What was the name of the church where Ponyboy and Johnny hid?",
+        options: ["St. Mary's on Jay Mountain", "An abandoned church on Jay Mountain", "The Old Windrixville Chapel", "First Baptist of Tulsa"],
+        answer: 1,
+        category: "Settings",
+        difficulty: "Hard",
+        lore: "Dally gave them directions to the abandoned church on top of Jay Mountain, just outside Windrixville."
+      },
+      {
+        q: "Who is Bob Sheldon's best friend who decides not to fight in the rumble?",
+        options: ["Randy Adderson", "Paul Holden", "David", "Tim Shepard"],
+        answer: 0,
+        category: "Characters",
+        difficulty: "Medium",
+        lore: "Randy tells Ponyboy he is 'sick of it all' and realizes fighting doesn't solve anything."
+      },
+      {
+        q: "What is the first line of The Outsiders?",
+        options: ["'Stay gold, Ponyboy.'", "'When I stepped out into the bright sunlight from the darkness of the movie house...'", "'It was the best of times, it was the worst of times.'", "'Things are rough all over.'"],
+        answer: 1,
+        category: "Quotes",
+        difficulty: "Hard",
+        lore: "And the novel famously loops right back around, ending with the exact same sentence as Ponyboy's English theme!"
+      },
+      {
+        q: "Which rival Greaser gang leader brings his boys to fight alongside Ponyboy's gang in the rumble?",
+        options: ["Curly Shepard", "Tim Shepard", "Brumly", "Paul Holden"],
+        answer: 1,
+        category: "Characters",
+        difficulty: "Hard",
+        lore: "Tim Shepard leads a tougher, more organized gang and is Dally's longtime rival-turned-ally for the big rumble."
+      },
+      {
+        q: "Who was Ponyboy's brother Darry's former high school football teammate who steps up to fight him in the rumble?",
+        options: ["Randy Adderson", "Bob Sheldon", "Paul Holden", "Marcia's brother"],
+        answer: 2,
+        category: "Characters",
+        difficulty: "Hard",
+        lore: "Seeing Darry face Paul Holden—someone who used to be his teammate and friend—highlights how arbitrary the class divide really is."
+      }
+    ];
+
+    let selectedMode = 20;
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+    let userAnswers = [];
+
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const modeCards = document.querySelectorAll(".mode-card");
+    const shuffleToggle = document.getElementById("shuffle-toggle");
+    const startBtn = document.getElementById("start-btn");
+    const quitBtn = document.getElementById("quit-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const homeBtn = document.getElementById("home-btn");
+
+    const qCounter = document.getElementById("q-counter");
+    const scorePill = document.getElementById("score-pill");
+    const streakPill = document.getElementById("streak-pill");
+    const progressFill = document.getElementById("progress-fill");
+    const qCategory = document.getElementById("q-category");
+    const qDifficulty = document.getElementById("q-difficulty");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const loreBox = document.getElementById("lore-box");
+
+    const ringFill = document.getElementById("ring-fill");
+    const ringLabel = document.getElementById("ring-label");
+    const resultTitle = document.getElementById("result-title");
+    const resultSummary = document.getElementById("result-summary");
+    const reviewList = document.getElementById("review-list");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    const keys = ["A", "B", "C", "D"];
+
+    modeCards.forEach(card => {
+      card.addEventListener("click", () => {
+        modeCards.forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedMode = Number(card.dataset.mode);
+      });
+    });
+
+    function showScreen(screen) {
+      [welcomeScreen, quizScreen, resultsScreen].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      let pool = [...QUESTIONS];
+      if (shuffleToggle.checked || selectedMode === 10) {
+        pool = shuffle(pool);
+      }
+      activeQuestions = pool.slice(0, selectedMode);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      userAnswers = [];
+      updateStats();
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function updateStats() {
+      qCounter.textContent = `${Math.min(currentIndex + 1, activeQuestions.length)} / ${activeQuestions.length}`;
+      scorePill.textContent = `Score: ${score}`;
+      if (streak >= 2) {
+        streakPill.style.display = "inline-block";
+        streakPill.textContent = `🔥 ${streak}`;
+      } else {
+        streakPill.style.display = "none";
+      }
+      const pct = (currentIndex / activeQuestions.length) * 100;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      loreBox.classList.remove("show");
+      loreBox.textContent = "";
+      nextBtn.style.display = "none";
+      optionsContainer.innerHTML = "";
+
+      const item = activeQuestions[currentIndex];
+      qCategory.textContent = item.category;
+      qDifficulty.textContent = item.difficulty;
+      questionText.textContent = item.q;
+      updateStats();
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerHTML = `<span class="option-key">${keys[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => selectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+      answered = true;
+      const item = activeQuestions[currentIndex];
+      const buttons = optionsContainer.querySelectorAll(".option");
+      const isCorrect = idx === item.answer;
+
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === item.answer) btn.classList.add("correct");
+        if (i === idx && !isCorrect) btn.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        score++;
+        streak++;
+      } else {
+        streak = 0;
+      }
+
+      userAnswers.push({
+        question: item.q,
+        chosen: item.options[idx],
+        correct: item.options[item.answer],
+        isCorrect,
+        lore: item.lore
+      });
+
+      updateStats();
+      loreBox.textContent = (isCorrect ? "Spot on! " : "Not quite. ") + item.lore;
+      loreBox.classList.add("show");
+      nextBtn.textContent = currentIndex === activeQuestions.length - 1 ? "See Results" : "Next Question";
+      nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        progressFill.style.width = "100%";
+        showResults();
+      }
+    }
+
+    function showResults() {
+      showScreen(resultsScreen);
+      const total = activeQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      ringLabel.textContent = `${pct}%`;
+
+      const circumference = 2 * Math.PI * 60;
+      ringFill.style.strokeDasharray = circumference;
+      ringFill.style.strokeDashoffset = circumference;
+      requestAnimationFrame(() => {
+        ringFill.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+      });
+
+      if (pct >= 90) {
+        resultTitle.textContent = "Stay Gold, Legend!";
+      } else if (pct >= 70) {
+        resultTitle.textContent = "True Greaser!";
+      } else if (pct >= 50) {
+        resultTitle.textContent = "Not Bad, Kid!";
+      } else {
+        resultTitle.textContent = "Time for a Re-Read!";
+      }
+      resultSummary.textContent = `You scored ${score} out of ${total} (${pct}%).`;
+
+      filterBtns.forEach(b => b.classList.remove("active"));
+      filterBtns[0].classList.add("active");
+      renderReview("all");
+
+      if (pct >= 70) {
+        launchConfetti();
+      }
+    }
+
+    function renderReview(filter) {
+      reviewList.innerHTML = "";
+      const items = userAnswers.filter(a => {
+        if (filter === "correct") return a.isCorrect;
+        if (filter === "missed") return !a.isCorrect;
+        return true;
+      });
+
+      if (items.length === 0) {
+        reviewList.innerHTML = `<div class="review-item">No questions in this filter.</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "review-item" + (item.isCorrect ? "" : " missed");
+        div.innerHTML = `
+          <strong>${item.isCorrect ? "✓" : "✗"} ${item.question}</strong>
+          <p>Your answer: ${item.chosen}${item.isCorrect ? "" : ` • Correct: ${item.correct}`}</p>
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderReview(btn.dataset.filter);
+      });
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ffba08", "#f48c06", "#2ec4b6", "#ffffff", "#ff6b35"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.4,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 3 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.04 + p.tilt) * 1.4;
+        });
+        frames++;
+        if (frames < 180) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", startQuiz);
+    quitBtn.addEventListener("click", () => showScreen(welcomeScreen));
+    homeBtn.addEventListener("click", () => showScreen(welcomeScreen));
+
+    document.addEventListener("keydown", e => {
+      if (!quizScreen.classList.contains("active")) return;
+      const key = e.key.toLowerCase();
+      if (!answered) {
+        if (["1", "2", "3", "4"].includes(key)) selectOption(Number(key) - 1);
+        const map = { a: 0, b: 1, c: 2, d: 3 };
+        if (key in map) selectOption(map[key]);
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
